@@ -29,7 +29,9 @@ Gladys ⇄ SDK ⇄ src/handlers.js ⇄ src/app.js (OvmsApp)
   `src/car.js`, frozen); only the features seen; a created device never loses
   a feature.
 - **Freshness**: OVMS retains its metrics without a date. A retained value
-  only builds the device: it is never sent as a value. Live ones are.
+  only builds the device: it is never sent as a value. Live ones are. A bridge
+  between brokers relays retained values as live ones, and nothing tells them
+  apart: connect to the broker the module publishes on.
 - **Privacy**: the VIN, the place name and the speed are never subscribed to;
   the position only with the option, rounded to 3 decimals.
 - **Failures**: refused credentials stop the client until new ones or the

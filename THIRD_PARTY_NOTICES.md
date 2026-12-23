@@ -6,7 +6,7 @@ This integration is licensed under the Apache License 2.0 (see `LICENSE`).
 
 <https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3>, the
 firmware of the OVMS module, is licensed under the MIT License
-(Copyright (c) 2011-2022 Open Vehicles). No part of it is included here: the integration reads,
+(Copyright (c) 2011-2017 Open Vehicles). No part of it is included here: the integration reads,
 as any MQTT client does, the metrics a module publishes on the broker of the
 user. Their names, units and meanings come from its documentation
 (<https://docs.openvehicles.com>) and were checked in its source code.

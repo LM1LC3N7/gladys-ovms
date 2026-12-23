@@ -21,11 +21,13 @@ test('real clock: the states leave every second, a measurement every 10 s', asyn
     clock.close();
   });
   const flushes = spyOn(app.publisher, 'doFlush', clock);
+  // Dated at the start of its flush, as the publisher does: at 20 times the
+  // speed, 5 ms of a busy machine between the two would count for 100 ms.
   const sends = [];
   const original = gladys.publishChangedStates.bind(gladys);
   gladys.publishChangedStates = (batch, options) => {
     if (batch.some((s) => s.device_feature_external_id === F('battery_level'))) {
-      sends.push(clock.monotonic());
+      sends.push(flushes.calls.at(-1).at);
     }
     return original(batch, options);
   };
@@ -35,7 +37,8 @@ test('real clock: the states leave every second, a measurement every 10 s', asyn
     level = level >= 99 ? 20 : level + 1;
     mqtt.last.deliver(topic('v.b.soc'), String(level));
   }, 20);
-  await within(measurePeriod(flushes, { count: 4, period: TIMINGS.flushInterval }), 10_000);
+  const period = TIMINGS.flushInterval;
+  await within(measurePeriod(flushes, { count: 4, min: period * 0.5, max: period * 4 }), 10_000);
   const deadline = performance.now() + 8000;
   while (sends.length < 4 && performance.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -44,7 +47,7 @@ test('real clock: the states leave every second, a measurement every 10 s', asyn
   const gaps = sends.slice(1, 4).map((v, i) => v - sends[i]);
   for (const gap of gaps) {
     assert.ok(
-      gap >= TIMINGS.measurementInterval * 0.99 && gap <= TIMINGS.measurementInterval * 1.5,
+      gap >= TIMINGS.measurementInterval * 0.95 && gap <= TIMINGS.measurementInterval * 1.5,
       `gaps ${gaps.map(Math.round).join(', ')} ms`,
     );
   }

@@ -24,11 +24,13 @@ mesures quand il le décide, donc cette intégration ne réveille pas le véhicu
    « server V3 » (et cochez son démarrage automatique). Voir le
    [guide d'OVMS](https://docs.openvehicles.com/en/latest/userguide/homeassistant.html).
 3. Donnez un **identifiant de véhicule** (vehicle id) au module. Par défaut, il
-   publie alors sur `ovms/<user>/<vehicle id>/metric/...`.
+   publie alors sur `ovms/<user>/<vehicle id>/metric/...`, ou
+   `ovms//<vehicle id>/metric/...` sans utilisateur : les deux sont lus.
 4. Le module doit joindre le broker : à la maison en Wi-Fi, par exemple. Loin de
    la maison, par son réseau mobile, il ne joint un broker de votre domicile que
-   si vous l'avez rendu possible (un VPN, un pont entre brokers). N'ouvrez pas
-   sur Internet un port MQTT sans mot de passe ni TLS.
+   si vous l'avez rendu possible (un VPN). Évitez un pont entre brokers : il fait
+   passer d'anciennes valeurs pour récentes (voir « Limites connues »). N'ouvrez
+   pas sur Internet un port MQTT sans mot de passe ni TLS.
 5. Le broker doit être joignable depuis la machine de Gladys.
 
 Vérification rapide depuis une machine du réseau :
@@ -109,9 +111,13 @@ lieu et la vitesse ne sont pas demandés.
 - **Une valeur gardée par le broker n'est pas envoyée.** OVMS laisse ses
   dernières mesures sur le broker sans leur date : elles peuvent avoir une minute
   ou un mois. L'intégration s'en sert seulement pour connaître les
-  fonctionnalités du véhicule. Après un démarrage, une valeur s'affiche donc quand
-  le module l'envoie de nouveau : à son prochain changement, ou avec son envoi
-  périodique complet (toutes les 20 min par défaut, module connecté).
+  fonctionnalités du véhicule. Après un démarrage de l'intégration ou une coupure
+  avec le broker, une valeur s'affiche donc quand le module l'envoie de nouveau :
+  à son prochain changement, ou avec son envoi périodique complet, module
+  connecté (toutes les 20 min par défaut, réglage `updatetime.sendall` du
+  module). Un ancien firmware peut ne pas avoir cet envoi (arrivé en 3.2.016, mars
+  2021, d'abord en option) : une mesure qui ne change pas peut alors manquer
+  longtemps. Seule exception : un pont entre brokers (voir « Limites connues »).
 - Quand vous ajoutez un véhicule, les valeurs reçues en direct depuis le
   démarrage sont envoyées, avec l'heure de leur réception.
 - Une valeur vide, illisible ou hors limites n'est pas une mesure : rien n'est
@@ -124,13 +130,19 @@ lieu et la vitesse ne sont pas demandés.
 ## En ligne ou non
 
 Le badge d'un véhicule est « local » tant que son module envoie des mesures. Il
-devient « injoignable » quand le module quitte le broker (il le dit, ou le broker
-le dit pour lui), après une heure sans aucune mesure, ou quand le broker est
+devient « injoignable » quand le broker annonce le départ du module, après une
+heure sans aucune mesure, ou quand le broker est
 perdu. Les valeurs affichées par Gladys sont alors les dernières connues : leur
 date indique leur âge.
 
-Après un démarrage de l'intégration, le badge reste « injoignable » jusqu'à la
-première mesure envoyée en direct : jusqu'à 20 min environ avec un véhicule garé.
+Quand le module perd le réseau d'un coup, le broker ne s'en aperçoit qu'après un
+délai : jusqu'à 45 min environ (d'après le code d'OVMS, non mesuré). Le badge
+reste « local » pendant ce temps.
+
+Après un démarrage de l'intégration ou une coupure avec le broker, le badge reste
+« injoignable » jusqu'à la première mesure envoyée en direct : jusqu'à 20 min
+environ avec un véhicule garé, plus si `updatetime.sendall` est plus long ou si
+le firmware ne fait pas cet envoi.
 Un module qui s'endort avec son véhicule, ou hors de portée du broker, apparaît
 injoignable : c'est normal.
 
@@ -172,6 +184,12 @@ soit ce réglage : protégez le broker par un mot de passe.
 
 ## Limites connues
 
+- **Pont entre brokers** : si le module publie sur un autre broker, relié au vôtre
+  par un pont, le pont relaie aussi les anciennes valeurs gardées (à sa
+  connexion, par exemple), et elles arrivent comme des valeurs récentes. Rien dans
+  le message MQTT ne permet de les reconnaître : l'intégration les envoie alors à
+  Gladys à l'heure de leur réception et peut afficher le véhicule « local » à
+  tort. Connectez l'intégration au broker sur lequel le module publie.
 - Distances en km et températures en °C seulement (ce que publie OVMS).
 - La dernière valeur reste affichée quand le module ne donne plus une mesure.
 - Une valeur absurde acceptée du compteur (jusqu'à 5 000 000 km) bloque les plus

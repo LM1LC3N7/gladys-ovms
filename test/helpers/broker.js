@@ -57,6 +57,7 @@ export function broker({ mode = 'ok', refuseCode = 5, times = Infinity, auth } =
         b.connectLog.push({
           version: p.protocolVersion,
           maxPacket: p.properties?.maximumPacketSize,
+          will: p.will,
         });
         if (m === 'swallow') return;
         if (m === 'closeAfterConnect') {

@@ -98,10 +98,23 @@ test('topics: the base before "metric/", the same whether the prefix is typed or
   const expected = { base: 'ovms/u/v/', metric: 'v.b.range.est' };
   assert.deepEqual(parseTopic('ovms/u/v/metric/v/b/range/est', auto), expected);
   assert.deepEqual(parseTopic('ovms/u/v/metric/v/b/range/est', typed), expected);
-  for (const topic of ['ovms/u/metric/v/b/soc', 'ovms//v/metric/v', 'ovms/u/v/notify/x', 'x', 7]) {
+  for (const topic of ['ovms/u/metric/v/b/soc', 'ovms/u//metric/v', 'ovms/u/v/notify/x', 'x', 7]) {
     assert.equal(parseTopic(topic, auto), undefined, String(topic));
   }
   assert.equal(parseTopic('ovms/u/w/metric/v/b/soc', typed), undefined);
+});
+
+test('topics: a module without a user publishes on ovms//<vehicle id>/, one base per vehicle', () => {
+  const auto = normalizeConfig({ broker_url: 'b' });
+  const typed = normalizeConfig({ broker_url: 'b', topic_prefix: 'ovms//A/' });
+  const expected = { base: 'ovms//A/', metric: 'v.b.soc' };
+  assert.deepEqual(parseTopic('ovms//A/metric/v/b/soc', auto), expected);
+  assert.deepEqual(parseTopic('ovms//A/metric/v/b/soc', typed), expected);
+  const bases = ['ovms//A/', 'ovms//B/', 'ovms/u/A/'];
+  assert.deepEqual(
+    bases.map((base) => parseTopic(`${base}metric/v/b/soc`, auto)?.base),
+    bases,
+  );
 });
 
 test('asked for: neither the VIN, the place, the speed, nor the position unless allowed', () => {

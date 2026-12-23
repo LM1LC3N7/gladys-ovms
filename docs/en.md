@@ -23,11 +23,13 @@ to, so this integration does not wake the vehicle up.
    automatic start). See the
    [OVMS guide](https://docs.openvehicles.com/en/latest/userguide/homeassistant.html).
 3. Set a **vehicle id** in the module. By default it then publishes on
-   `ovms/<user>/<vehicle id>/metric/...`.
+   `ovms/<user>/<vehicle id>/metric/...`, or `ovms//<vehicle id>/metric/...`
+   without a user: both are read.
 4. The module must reach the broker: at home over Wi-Fi, for example. Away
    from home, over its mobile network, it reaches a broker of your home only
-   if you made that possible (a VPN, a bridge between brokers). Do not open an
-   MQTT port without a password and TLS to the Internet.
+   if you made that possible (a VPN). Avoid a bridge between brokers: it passes
+   old values off as recent ones (see "Known limits"). Do not open an MQTT port
+   without a password and TLS to the Internet.
 5. The broker must be reachable from the Gladys machine.
 
 Quick check from a machine of the network:
@@ -106,9 +108,13 @@ place and the speed are not asked for.
 - **A value kept by the broker is not sent.** OVMS leaves its last metrics on
   the broker without their date: they may be a minute or a month old. The
   integration uses them only to know which features the vehicle has. After a
-  start, a value therefore shows once the module sends it again: at its next
-  change, or with its periodic sending of everything (every 20 min by default,
-  the module being connected).
+  start of the integration or a cut with the broker, a value therefore shows
+  once the module sends it again: at its next change, or with its periodic
+  sending of everything, the module being connected (every 20 min by default,
+  setting `updatetime.sendall` of the module). An old firmware may not have
+  this sending (it came in 3.2.016, March 2021, first as an option): a metric
+  that does not change may then be missing for long. One exception: a
+  bridge between brokers (see "Known limits").
 - When you add a vehicle, the values received live since the start are sent,
   with the time they were received.
 - An empty value, an unreadable one or one out of bounds is not a measurement:
@@ -120,15 +126,20 @@ place and the speed are not asked for.
 ## Online or not
 
 The badge of a vehicle is "local" while its module sends metrics. It becomes
-"unreachable" when the module leaves the broker (it says so, or the broker
-does for it), after an hour without any metric, or when the broker is lost.
+"unreachable" when the broker announces that the module left, after an
+hour without any metric, or when the broker is lost.
 The values Gladys shows are then the last ones known: their date tells their
 age.
 
-After a start of the integration, the badge stays "unreachable" until the
-first metric sent live: up to about 20 min with a parked vehicle. A module
-that goes to sleep with its vehicle, or is out of reach of the broker, shows
-as unreachable: this is normal.
+When the module suddenly loses its network, the broker only notices after a
+delay: up to about 45 min (from the code of OVMS, not measured). The badge
+stays "local" meanwhile.
+
+After a start of the integration or a cut with the broker, the badge stays
+"unreachable" until the first metric sent live: up to about 20 min with a
+parked vehicle, more if `updatetime.sendall` is longer or if the firmware does
+not do this sending. A module that goes to sleep with its vehicle, or is out of
+reach of the broker, shows as unreachable: this is normal.
 
 ## Status
 
@@ -167,6 +178,12 @@ this option says: protect the broker with a password.
 
 ## Known limits
 
+- **Bridge between brokers**: if the module publishes on another broker, linked
+  to yours by a bridge, the bridge also relays the old values kept there (when
+  it connects, for example), and they arrive as recent ones. Nothing in the
+  MQTT message tells them apart: the integration then sends them to Gladys with
+  the time they were received, and may wrongly show the vehicle as "local".
+  Connect the integration to the broker the module publishes on.
 - Distances in km and temperatures in °C only (what OVMS publishes).
 - The last value stays shown when the module stops giving a metric.
 - An absurd odometer value accepted (up to 5,000,000 km) blocks the lower ones

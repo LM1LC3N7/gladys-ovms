@@ -21,8 +21,9 @@ the notes of the version's GitHub Release.
 - The position rounded to about 100 m, off by default and not asked of the
   broker when off; turning it off erases the value shown.
 - Values kept by the broker, of an unknown age, are not sent: they only tell
-  the features of the vehicle.
-- Default topics of OVMS or its own topic prefix; at most 20 vehicles. The
+  the features of the vehicle. A bridge between brokers defeats this (see the
+  guide).
+- Default topics of OVMS (with or without a user) or its own topic prefix; at most 20 vehicles. The
   vehicle id, the user name and the VIN are never shown.
 - Refused credentials are not sent again until they change or the button is
   pressed; messages bounded before they are read; MQTT 3.1.1 fallback.

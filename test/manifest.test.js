@@ -203,5 +203,5 @@ test('the image ships the licence and the notices', () => {
   assert.match(read('Dockerfile'), /COPY LICENSE THIRD_PARTY_NOTICES\.md \.\//);
   assert.match(read('Dockerfile'), /COPY src \.\/src/);
   assert.match(read('THIRD_PARTY_NOTICES.md'), /mqtt\.js/);
-  assert.match(read('THIRD_PARTY_NOTICES.md'), /Copyright \(c\) 2011-2022 Open Vehicles/);
+  assert.match(read('THIRD_PARTY_NOTICES.md'), /Copyright \(c\) 2011-2017 Open Vehicles/);
 });

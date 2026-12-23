@@ -92,6 +92,34 @@ test('transport: MQTT 5 asks for 64 KB at most; a packet announced at 100 MB is 
   assert.equal(b.received, 0, 'nothing was ever published on the broker');
 });
 
+test('transport: no Last Will is left on the broker, which would publish it', async (t) => {
+  for (const mode of ['ok', 'v3only']) {
+    const b = await started(t, { mode });
+    await launch(t, { port: b.port });
+    await waitFor(() => b.connects >= 1 && (mode === 'v3only' || b.subs.length > 0), 'connected');
+    if (mode === 'v3only') await waitFor(() => b.subs.length > 0, 'subscribed in 3.1.1');
+    for (const connect of b.connectLog) {
+      assert.equal(connect.will, undefined, `MQTT level ${connect.version}: no will`);
+    }
+    assert.equal(b.received, 0, 'nothing published');
+  }
+});
+
+test('transport: modules without a user (ovms//<vehicle id>/) are subscribed to, one vehicle each', async (t) => {
+  const b = await started(t);
+  const [one, two] = ['ovms//CAR1/', 'ovms//CAR2/'];
+  b.publish(topic('v.b.soc', one), '10', { retain: true });
+  b.publish(topic('v.b.soc', two), '20', { retain: true });
+  const devices = [one, two].map((base) => createdDevice({ base, features: ['battery_level'] }));
+  const a = await launch(t, { port: b.port, devices });
+  await waitFor(() => b.subs.length > 0, 'subscribed');
+  assert.ok(b.subs.includes('ovms/+/+/metric/v/b/soc'));
+  b.publish(topic('v.b.soc', one), '61');
+  b.publish(topic('v.b.soc', two), '72');
+  await waitFor(() => a.gladys.fake.lastState(F('battery_level', two)) === 72, 'the second value');
+  assert.equal(a.gladys.fake.lastState(F('battery_level', one)), 61);
+});
+
 for (const [name, options] of [
   ['MQTT 5 reason 135', { mode: 'refuse', refuseCode: 5 }],
   ['MQTT 5 reason 138 (banned)', { mode: 'refuse', refuseCode: 138 }],

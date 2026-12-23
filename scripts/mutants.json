@@ -316,5 +316,23 @@
     "file": "src/store.js",
     "from": "Math.min(until, now + longest)",
     "to": "until"
+  },
+  {
+    "name": "a module without a user not read",
+    "file": "src/car.js",
+    "from": "/^ovms\\/[^/]*\\/[^/]+\\//",
+    "to": "/^ovms\\/[^/]+\\/[^/]+\\//"
+  },
+  {
+    "name": "an empty vehicle id read",
+    "file": "src/car.js",
+    "from": "/^ovms\\/[^/]*\\/[^/]+\\//",
+    "to": "/^ovms\\/[^/]*\\/[^/]*\\//"
+  },
+  {
+    "name": "a Last Will left on the broker",
+    "file": "src/mqtt.js",
+    "from": "clean: true,",
+    "to": "clean: true,\n    will: { topic: 'gladys/x', payload: 'bye' },"
   }
 ]

@@ -37,9 +37,16 @@ Handoff document: what is done, what was decided, what comes next.
 - Freshness: OVMS retains its metrics without a date. A retained value is never
   sent, even dated: it only builds the device. A live value is sent; for a
   device created later, dated at its reception.
+- Limit of it: a bridge between brokers relays a retained value to an existing
+  subscription with the retain flag cleared (MQTT rule), so it looks live.
+  "Retain as published" would not help: OVMS publishes its live values retained
+  too. Ignoring metrics after a "no" would be incomplete (the order of the replay
+  is not guaranteed). So: said in the docs, and the bridge no longer advised.
+- User left empty in the module: it publishes on `ovms//<vehicle id>/`, covered
+  by `ovms/+/+/` and read. An empty vehicle id still needs the prefix typed.
 - Online = a live metric less than 60 min ago (the module sends everything
-  every 20 min by default). `s.v3.connected` = `no` (Last Will) or the broker
-  lost: offline. `yes` changes nothing (it is retained too). After a start, up
+  every 20 min by default, `updatetime.sendall`). `s.v3.connected` = `no` (Last
+  Will) or the broker lost: offline. `yes` changes nothing (it is retained too). After a start, up
   to 20 min "unreachable": accepted rather than claiming a state unproven.
 - Refusals: a clear one stops for good (new credentials or the button), marked
   by two bytes in `/data`, erased at the first success; compared exactly in

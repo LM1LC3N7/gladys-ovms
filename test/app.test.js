@@ -560,6 +560,25 @@ test('button: how many vehicles and connected modules, never which', async () =>
   assert.ok(probe.ended);
 });
 
+test('modules without a user (ovms//<vehicle id>/): one device each, counted by the button', async () => {
+  const bases = ['ovms//CAR1/', 'ovms//CAR2/', 'ovms/u/CAR1/'];
+  const { gladys, mqtt, clock } = await setup();
+  bases.forEach((base, i) => deliver(mqtt.last, { 'v.b.soc': String(10 + i) }, { base }));
+  await clock.advance(3 * SECOND);
+  assert.deepEqual(
+    discovered(gladys)
+      .map((d) => d.external_id)
+      .sort(),
+    bases.map((base) => DEVICE(base)).sort(),
+  );
+  const result = press(gladys);
+  await settle();
+  mqtt.last.open();
+  for (const base of bases) deliver(mqtt.last, { 'v.b.soc': '5' }, { base, retain: true });
+  await clock.advance(11 * SECOND);
+  assert.match(answerOf(await within(result)), /3 OVMS vehicle\(s\) found/);
+});
+
 test('button: a connection closed without a word is answered at once, sent once', async () => {
   const { gladys, mqtt } = await setup();
   const result = press(gladys);

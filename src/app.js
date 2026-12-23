@@ -14,7 +14,10 @@
 //   - a value arriving live (not retained) is sent at once;
 //   - a retained value is NEVER sent: it only tells which features the
 //     vehicle has (Discovery). A module sends everything again on its own
-//     connection and every 20 min by default;
+//     connection and every 20 min by default (`updatetime.sendall`);
+//   - limit: a bridge between brokers relays a retained value as a live one
+//     (MQTT clears the flag for an existing subscription) and nothing in the
+//     message tells the difference: said in the docs;
 //   - a device created later gets the live values received before, dated;
 //   - a vehicle is online after a live metric, until its module is said to be
 //     gone (Last Will), the broker is lost, or an hour of silence;

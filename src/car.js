@@ -324,7 +324,11 @@ export const metricsFor = (config) => [
   ...(config.publishPosition ? POSITION_METRICS : []),
 ];
 
-/** The topic filter of a metric: under the prefix typed, else of every `ovms/<user>/<vehicle id>/`. */
+/**
+ * The topic filter of a metric: under the prefix typed, else of every
+ * `ovms/<user>/<vehicle id>/`. A module without a user publishes on
+ * `ovms//<vehicle id>/`: `+` matches that empty level too.
+ */
 export const topicOf = (config, metric) =>
   `${config.prefix ?? 'ovms/+/+/'}metric/${metric.replaceAll('.', '/')}`;
 
@@ -340,7 +344,7 @@ export function parseTopic(topic, config) {
   if (config.prefix !== undefined) {
     base = config.prefix;
   } else {
-    base = /^ovms\/[^/]+\/[^/]+\//.exec(topic)?.[0];
+    base = /^ovms\/[^/]*\/[^/]+\//.exec(topic)?.[0];
   }
   if (base === undefined || !topic.startsWith(`${base}metric/`)) {
     return undefined;
