@@ -1,0 +1,320 @@
+[
+  {
+    "name": "retained value sent as live",
+    "file": "src/app.js",
+    "from": "const live = packet?.retain !== true;",
+    "to": "const live = true;"
+  },
+  {
+    "name": "half-retained position sent",
+    "file": "src/app.js",
+    "from": "Boolean(lat?.live && lon?.live)",
+    "to": "Boolean(lat?.live || lon?.live)"
+  },
+  {
+    "name": "counter may go down",
+    "file": "src/app.js",
+    "from": "if (value.state < Math.max(known, latest)) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "position kept with the option off",
+    "file": "src/app.js",
+    "from": "if (isPosition && !this.config.publishPosition) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "erased position erased again",
+    "file": "src/app.js",
+    "from": "known && known.value.text !== ''",
+    "to": "known"
+  },
+  {
+    "name": "no erasure at start",
+    "file": "src/app.js",
+    "from": "    await this.eraseDisallowed();\n    if (this.config.problem) {",
+    "to": "    if (this.config.problem) {"
+  },
+  {
+    "name": "position always subscribed",
+    "file": "src/car.js",
+    "from": "...(config.publishPosition ? POSITION_METRICS : [])",
+    "to": "...POSITION_METRICS"
+  },
+  {
+    "name": "position not rounded",
+    "file": "src/car.js",
+    "from": "Number(v.toFixed(POSITION_DECIMALS));",
+    "to": "v;\n    if (v === r) return String(v);"
+  },
+  {
+    "name": "0,0 taken for a position",
+    "file": "src/car.js",
+    "from": " || (lat === 0 && lon === 0)",
+    "to": ""
+  },
+  {
+    "name": "lenient numbers",
+    "file": "src/car.js",
+    "from": "return NUMBER.test(text) ? Number(text) : undefined;",
+    "to": "return Number(text);"
+  },
+  {
+    "name": "zero tyres and limits kept",
+    "file": "src/car.js",
+    "from": "(positive && read <= 0)",
+    "to": "(positive && read < 0)"
+  },
+  {
+    "name": "tyres of another layout",
+    "file": "src/car.js",
+    "from": "wheels.length === 4 ?",
+    "to": "wheels.length >= 4 ?"
+  },
+  {
+    "name": "module gone ignored",
+    "file": "src/app.js",
+    "from": "if (text === 'no') {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "silence never offline",
+    "file": "src/app.js",
+    "from": "now - v.liveAt >= TIMINGS.liveFor",
+    "to": "false"
+  },
+  {
+    "name": "empty payload read",
+    "file": "src/app.js",
+    "from": "    if (text === '') {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "refused credentials sent again",
+    "file": "src/app.js",
+    "from": "if (credentials === this.refusedKey) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "refusal mark not read back",
+    "file": "src/app.js",
+    "from": "if (sameMark(this.memory.refused, refusedMark(this.memory.salt, credentials))) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "new credentials do not clear the stop",
+    "file": "src/app.js",
+    "from": "if (this.credKey !== undefined && credentials !== this.credKey) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "persisted pause ignored",
+    "file": "src/app.js",
+    "from": "if (wait > 0 && this.hasCredentials()) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "unanswered: no pause",
+    "file": "src/app.js",
+    "from": "!this.hasCredentials() || this.unanswered < 2",
+    "to": "true"
+  },
+  {
+    "name": "unanswered: pause at the first",
+    "file": "src/app.js",
+    "from": "this.unanswered < 2",
+    "to": "this.unanswered < 1"
+  },
+  {
+    "name": "connects without /data",
+    "file": "src/app.js",
+    "from": "    if (!loaded) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "new salt not saved",
+    "file": "src/app.js",
+    "from": "    if (fresh) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "failed save never tried again",
+    "file": "src/app.js",
+    "from": "    if (this.dirty) {\n      this.saveMemory()",
+    "to": "    if (false) {\n      this.saveMemory()"
+  },
+  {
+    "name": "vehicles not capped",
+    "file": "src/app.js",
+    "from": "if (this.vehicles.size >= LIMITS.vehicles) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "no test cooldown",
+    "file": "src/app.js",
+    "from": "mono - this.lastTest < TIMINGS.testCooldown",
+    "to": "false"
+  },
+  {
+    "name": "button refusal stops a working client",
+    "file": "src/app.js",
+    "from": "      !this.client?.connected &&\n      credentialsKey",
+    "to": "      credentialsKey"
+  },
+  {
+    "name": "button refusal of other credentials",
+    "file": "src/app.js",
+    "from": "credentialsKey(config) === this.credKey",
+    "to": "true"
+  },
+  {
+    "name": "button does not free the stop",
+    "file": "src/app.js",
+    "from": "if (answer.reached && (this.refusedKey",
+    "to": "if (false && (this.refusedKey"
+  },
+  {
+    "name": "payload size unbounded",
+    "file": "src/app.js",
+    "from": "payload.length > LIMITS.payloadBytes",
+    "to": "false"
+  },
+  {
+    "name": "configuration retry cancelled",
+    "file": "src/app.js",
+    "from": "if (name !== 'getConfig' || all) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "no slow reconnection",
+    "file": "src/app.js",
+    "from": "const RECONNECT_SLOW_AFTER = 3;",
+    "to": "const RECONNECT_SLOW_AFTER = Infinity;"
+  },
+  {
+    "name": "created values undated",
+    "file": "src/app.js",
+    "from": "{ ...latest.value, created_at: new Date(at).toISOString() }",
+    "to": "{ ...latest.value }"
+  },
+  {
+    "name": "deleted counter remembered",
+    "file": "src/app.js",
+    "from": "      this.forgetCounters(device.external_id);",
+    "to": ""
+  },
+  {
+    "name": "removed counter feature remembered",
+    "file": "src/app.js",
+    "from": "&& !kept.has(id)) {",
+    "to": "&& kept.size === 0) {"
+  },
+  {
+    "name": "created device loses features",
+    "file": "src/app.js",
+    "from": "const list = this.keepCreatedFeatures(devices);",
+    "to": "const list = devices;"
+  },
+  {
+    "name": "connected on retained values alone",
+    "file": "src/app.js",
+    "from": "return online === 0\n      ?",
+    "to": "return false\n      ?"
+  },
+  {
+    "name": "yes counts as online",
+    "file": "src/app.js",
+    "from": "      return;\n    }\n    const live",
+    "to": "      else this.markLive(vehicle);\n      return;\n    }\n    const live"
+  },
+  {
+    "name": "subscription error quotes the topic",
+    "file": "src/app.js",
+    "from": "err.code ?? 'refused by the broker'",
+    "to": "err.message"
+  },
+  {
+    "name": "no fallback to 3.1.1",
+    "file": "src/app.js",
+    "from": "if (isProtocolRefusal(err) && this.protocolVersion === 5) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "budget ignored",
+    "file": "src/publisher.js",
+    "from": "let room = this.budget - this.window.length;",
+    "to": "let room = Infinity;"
+  },
+  {
+    "name": "measurements not spaced",
+    "file": "src/publisher.js",
+    "from": "now - last < TIMINGS.measurementInterval",
+    "to": "false"
+  },
+  {
+    "name": "failed batch overwrites newer values",
+    "file": "src/publisher.js",
+    "from": "if (!this.pending.has(id)) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "no backoff after a failure",
+    "file": "src/publisher.js",
+    "from": "this.retryAt = now + this.backoff;",
+    "to": ""
+  },
+  {
+    "name": "packet guard off",
+    "file": "src/mqtt.js",
+    "from": "if (length + this.header.length > this.max) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "guard with no limit",
+    "file": "src/mqtt.js",
+    "from": "const guard = new PacketGuard();",
+    "to": "const guard = new PacketGuard(Infinity);"
+  },
+  {
+    "name": "maximumPacketSize not asked",
+    "file": "src/mqtt.js",
+    "from": "{ properties: { maximumPacketSize: MAX_PACKET } }",
+    "to": "{}"
+  },
+  {
+    "name": "certificate never checked",
+    "file": "src/mqtt.js",
+    "from": "rejectUnauthorized: config.verifyCertificate",
+    "to": "rejectUnauthorized: false"
+  },
+  {
+    "name": "no retry after a CONNACK error",
+    "file": "src/mqtt.js",
+    "from": "reconnectOnConnackError: true",
+    "to": "reconnectOnConnackError: false"
+  },
+  {
+    "name": "refusal codes missing",
+    "file": "src/mqtt.js",
+    "from": "[4, 5, 134, 135, 138]",
+    "to": "[4, 134]"
+  },
+  {
+    "name": "url credentials in a reason",
+    "file": "src/mqtt.js",
+    "from": ".replace(/\\/\\/[^@/\\s]*@/g, '//')",
+    "to": ""
+  },
+  {
+    "name": "unreadable /data taken for empty",
+    "file": "src/store.js",
+    "from": "if (err?.code === 'ENOENT') {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "endless persisted pause",
+    "file": "src/store.js",
+    "from": "Math.min(until, now + longest)",
+    "to": "until"
+  }
+]

@@ -5,19 +5,20 @@ contributors.
 
 ## What this is
 
-A Gladys Assistant **external integration**: a Node.js service (Node 22+, ESM,
-no build step) that runs in its own sandboxed Docker container and talks to
-Gladys through
-[`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js),
-its only runtime dependency. It started from the official JavaScript template.
+A Gladys Assistant **external integration** for OVMS (Open Vehicle
+Monitoring System v3 modules): a Node.js service (Node 22+, ESM, no build step) that runs
+in its own sandboxed Docker container, reads the MQTT metrics the module
+publishes on the broker of the user (`mqtt`), and talks to Gladys through
+[`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js).
+It started from the official JavaScript template.
 
 ## Commands
 
 ```bash
 npm install
-npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+npm test                                  # node --test, the built-in runner (memcap on this VM)
+node --test test/unit.test.js             # one file
+node --test --test-name-pattern "tyres"   # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -31,17 +32,19 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
+index.js                          SDK wiring only (src/handlers.js, handlers before connect())
+src/handlers.js                   the SDK handlers -> OvmsApp (also used by the tests)
+src/app.js                        broker connection, messages, freshness, Discovery, status, test button
+src/car.js                        OVMS metrics -> features, strict parsers, buildDevice (pure)
+src/mqtt.js                       mqtt.js over a guarded socket (PacketGuard), MQTT 5 maximumPacketSize
+src/publisher.js                  states within 250/min, measurements 10 s apart (monotonic clock)
+src/identity.js                   salted vehicle ids, two-byte mark of refused credentials
+src/store.js                      /data/ovms-state.json: salt, mark, pause (no secret)
+src/config.js, src/constants.js   configuration (DEFAULT_CONFIG mirrors the manifest), keys, timings
+src/i18n.js                       feature names, statuses (en/fr)
+scripts/mutants.mjs + .json       mutation check of the guards (not in the image, not in CI)
 docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
-.github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
+test/                             node --test, SDK fake Gladys, fake broker, virtual clock
 ```
 
 ## Rules
@@ -52,14 +55,6 @@ test/                             node --test, against the SDK's fake Gladys (in
   devices, their history, scenes and dashboards on them: changing one creates a
   new device and orphans the old one. The same goes for every key users store:
   manifest `config_schema`, `actions`, widget and scene keys, feature keys.
-- **Every feature carries `name`, `min`, `max`, `read_only` and
-  `has_feedback`**, even where they mean nothing: Gladys stores them NOT NULL.
-  `min`/`max` are `0`/`1` for a binary feature, the real range for a numeric
-  one, `0`/`0` for a feature without a range (text, image...). A missing one
-  can pass the publication on a core that does not check it, then fail when
-  the user clicks "Add" (HTTP 422 `t_device_feature.min cannot be null`). The
-  SDK's fake Gladys refuses it on publication, and `test/devices.test.js`
-  checks them.
 - **The container rootfs is read-only.** Write only under `/data`, the one
   writable volume. Never log tokens, passwords or API keys.
 - **Versions belong to the Release workflow** (Actions → Release). Never edit
@@ -80,5 +75,16 @@ test/                             node --test, against the SDK's fake Gladys (in
   together.
 - **User-facing text** is bilingual (English and French): action messages,
   manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **Read only.** Never publish on the broker (OVMS takes commands on
+  `client/.../command/...`), never add an `onSetValue` without a decision of the
+  maintainer. Never contact `api.openvehicles.com`.
+- **Privacy.** The topic base holds the user name and the vehicle id (often the
+  plate): never in an id, a log, a status or an answer of the button. Subscribe
+  metric by metric, never to `#`, the VIN, the place or the speed; the position
+  only with its option, rounded.
+- **Freshness.** A retained value has no known age: it builds the device and is
+  never sent. "Online" comes from a live metric, never from a retained "yes".
+- **/data.** The salt is saved before any connection; an unreadable /data is
+  never written over nor taken for empty.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.

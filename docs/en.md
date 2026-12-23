@@ -1,61 +1,179 @@
-# Demo Devices Template
+# OVMS for Gladys
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+This integration shows your electric vehicle in Gladys as its
+[OVMS module](https://www.openvehicles.com) (Open Vehicle Monitoring System,
+v3) sees it: battery, range, charge, temperatures, doors, lock, tyre
+pressures, odometer. It reads what the module publishes on **your** MQTT
+broker. It contacts only that broker, never the servers of Open Vehicles.
 
-## What you get
+**Never tested with a real car** nor a real module: only with a fake broker
+and a fake Gladys, from the OVMS documentation. Unofficial, not affiliated
+with the Open Vehicles project.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+**Read only**: Gladys sends nothing to the vehicle nor to the module, and
+publishes nothing on the broker (no charge, climate or lock command). It does
+not question the vehicle either: the module sends its metrics when it decides
+to, so this integration does not wake the vehicle up.
 
-## Configuration
+## Before you start
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+1. You have an OVMS v3 module, and an MQTT broker (Mosquitto for example).
+2. In the web page of the module, **Config → Server V3 (MQTT)**: the address
+   of your broker, its user and password; then start "server V3" (and tick its
+   automatic start). See the
+   [OVMS guide](https://docs.openvehicles.com/en/latest/userguide/homeassistant.html).
+3. Set a **vehicle id** in the module. By default it then publishes on
+   `ovms/<user>/<vehicle id>/metric/...`.
+4. The module must reach the broker: at home over Wi-Fi, for example. Away
+   from home, over its mobile network, it reaches a broker of your home only
+   if you made that possible (a VPN, a bridge between brokers). Do not open an
+   MQTT port without a password and TLS to the Internet.
+5. The broker must be reachable from the Gladys machine.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+Quick check from a machine of the network:
+`mosquitto_sub -h <broker> -t 'ovms/+/+/metric/v/b/soc' -v` prints the battery
+level of each vehicle.
 
-## Actions
+## Settings
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+| Setting                       | Role                                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MQTT broker address           | The IP address or name of the broker (port 1883), or `mqtts://address:8883` in TLS.                                                                                                      |
+| User name, Password           | Those of the broker, if it asks for them. The password is kept by Gladys in its database, never shown again, sent only to your broker. A password without a user name is refused.        |
+| Verify the TLS certificate    | On by default; turn off only for a broker with a self-signed certificate on your local network.                                                                                          |
+| Topic prefix                  | Empty for the default one. Otherwise exactly the "topic prefix" of the module, final `/` included. A module without a vehicle id publishes on `ovms/<user>/`: type that. No `+` nor `#`. |
+| Show the position, rounded    | Off by default. On: latitude and longitude rounded to 3 decimals (about 110 m north-south, less east-west), as a text, for example `48.858, 2.294`.                                      |
+| Language of the feature names | French or English.                                                                                                                                                                       |
 
-## Scenes
+**Test the connection** connects to the broker with the saved settings,
+listens for 10 s and says how many OVMS vehicles it found, and how many have
+their module said to be connected. Two tests start at least 10 s apart.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+## Adding a vehicle
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+The vehicle appears in the Discovery tab within seconds: the broker keeps the
+last value of each metric. Click "Add to Gladys". A vehicle only has the
+features its module gave a readable value for: what OVMS knows depends a lot
+on the model. If other metrics come later, Gladys offers to update the
+device.
 
-## Dashboard
+The name is "OVMS vehicle" and four characters: rename it as you like. The id
+is a hash of the topics of the module and of a random number kept in the
+`/data` folder of the integration. The vehicle id (often the plate) and the
+user name are not shown in Gladys. Changing the user, the vehicle id or the
+prefix of the module makes a new device; so does losing `/data`.
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+At most 20 vehicles are followed; the others are counted in the status.
 
-## Troubleshooting
+## Features
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+| Feature                                            | OVMS metric                                             | Unit                        |
+| -------------------------------------------------- | ------------------------------------------------------- | --------------------------- |
+| Battery level, battery health                      | `v.b.soc`, `v.b.soh`                                    | %                           |
+| Estimated range, ideal range                       | `v.b.range.est`, `v.b.range.ideal`                      | km                          |
+| Battery temperature, voltage                       | `v.b.temp`, `v.b.voltage`                               | °C, V                       |
+| Battery power (output positive, charging negative) | `v.b.power`                                             | kW                          |
+| 12 V battery voltage                               | `v.b.12v.voltage`                                       | V                           |
+| Charging state                                     | `v.c.state`                                             | see below                   |
+| Charging, plugged in                               | `v.c.charging`, `v.c.pilot`                             | yes / no                    |
+| Charge power, current, voltage                     | `v.c.power`, `v.c.current`, `v.c.voltage`               | kW, A, V                    |
+| Energy of the charge                               | `v.c.kwh`                                               | kWh                         |
+| Energy taken from the grid (total)                 | `v.c.kwh.grid.total`                                    | kWh                         |
+| Charge limit                                       | `v.c.limit.soc`                                         | %                           |
+| Time to full charge                                | `v.c.duration.full`                                     | min                         |
+| Cabin, outside temperature                         | `v.e.cabintemp`, `v.e.temp`                             | °C                          |
+| Climate on                                         | `v.e.hvac`                                              | yes / no                    |
+| Odometer                                           | `v.p.odometer`                                          | km                          |
+| Locked                                             | `v.e.locked`                                            | yes / no                    |
+| Doors, hood, trunk, charge port open               | `v.d.fl`, `.fr`, `.rl`, `.rr`, `.hood`, `.trunk`, `.cp` | yes / no                    |
+| Pressure of the four tyres                         | `v.t.pressure`                                          | bar                         |
+| Position (rounded)                                 | `v.p.latitude`, `v.p.longitude`                         | text, when the option is on |
+
+All are read only. The charging state of OVMS becomes the one of Gladys:
+`charging` and `topoff` charging; `heating`, `prepare` and `timerwait`
+plugged in, not charging; `stopped` paused by the vehicle; `done` idle.
+
+The integration asks the broker for these metrics one by one, plus the type of
+the vehicle and the connection state of the module. The VIN, the name of the
+place and the speed are not asked for.
+
+## Values: when and how they arrive
+
+- A metric the module sends while the integration listens goes to Gladys at
+  once. The measurements of one feature are sent at most every 10 s, the last
+  one kept; doors, lock and states within the next second. Gladys receives at
+  most 250 values per minute from this integration.
+- **A value kept by the broker is not sent.** OVMS leaves its last metrics on
+  the broker without their date: they may be a minute or a month old. The
+  integration uses them only to know which features the vehicle has. After a
+  start, a value therefore shows once the module sends it again: at its next
+  change, or with its periodic sending of everything (every 20 min by default,
+  the module being connected).
+- When you add a vehicle, the values received live since the start are sent,
+  with the time they were received.
+- An empty value, an unreadable one or one out of bounds is not a measurement:
+  nothing is sent, the last value stays. A battery health, a 12 V voltage, a
+  charge limit or a tyre pressure of 0 means "not known" and is ignored too.
+- The odometer and the total energy from the grid do not go down: a lower
+  value is ignored.
+
+## Online or not
+
+The badge of a vehicle is "local" while its module sends metrics. It becomes
+"unreachable" when the module leaves the broker (it says so, or the broker
+does for it), after an hour without any metric, or when the broker is lost.
+The values Gladys shows are then the last ones known: their date tells their
+age.
+
+After a start of the integration, the badge stays "unreachable" until the
+first metric sent live: up to about 20 min with a parked vehicle. A module
+that goes to sleep with its vehicle, or is out of reach of the broker, shows
+as unreachable: this is normal.
+
+## Status
+
+- "Connected: 1 vehicle(s) online out of 1.": all is well.
+- "N vehicle(s) known, none sending now": the broker has old values, no module
+  sends at the moment.
+- "waiting for OVMS", then after 30 s "nothing from OVMS": check the server V3
+  settings of the module, its vehicle id and the topic prefix.
+- "MQTT broker unreachable": next try every 10 s, then every minute after
+  three failures in a row.
+- "The MQTT broker refused the connection": stopped. These credentials are not
+  sent again by themselves, even after a restart. Save other ones, or press
+  "Test the connection": if they are accepted, the integration starts again.
+- "closed the connection twice without answering" (with a user name): next
+  try after 15 min, then 1 h, 6 h, and every 24 h, even after a restart. The
+  button tries at once.
+- "The state of the integration in /data could not be read or saved": it is
+  tried again every 10 s, without connecting meanwhile (otherwise the vehicle
+  could get another id).
+- A broker without MQTT 5 is used in MQTT 3.1.1 (said in the status).
+- A message over 64 KB cuts the connection before it is read (in MQTT 5, the
+  broker is asked not to send it); a value over 1 KB is ignored.
+
+## Where the vehicle is
+
+The position is off by default: the integration then does not ask the broker
+for it. On, it is rounded to about 100 m before being sent to Gladys, and is
+not written to the logs nor to the status. Turning it off erases the value
+Gladys shows (empty text), also when the option was turned off while the
+integration was not running (the value is erased at the next start). Gladys
+keeps no history of texts. The coordinates 0, 0 mean "no GPS yet" and are
+ignored.
+
+The module itself keeps publishing the exact position on your broker, whatever
+this option says: protect the broker with a password.
+
+## Known limits
+
+- Distances in km and temperatures in °C only (what OVMS publishes).
+- The last value stays shown when the module stops giving a metric.
+- An absurd odometer value accepted (up to 5,000,000 km) blocks the lower ones
+  after it: delete the feature (or the device) and add it again to start over.
+- After a restart, other credentials may be taken for the refused ones, once
+  in 65,536 (only a two-byte mark of the refused ones is kept): the button
+  sorts it out.
+- Never tested with a real car.
+
+OVMS, Open Vehicles and their logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by the Open Vehicles project.

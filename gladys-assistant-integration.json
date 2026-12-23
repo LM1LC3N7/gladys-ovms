@@ -1,177 +1,189 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "OVMS",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Your electric vehicle through its OVMS module: battery, charge, doors, tyres, on local MQTT.",
+    "fr": "Votre véhicule électrique via son module OVMS : batterie, charge, portes, pneus, en MQTT local."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-ovms:0.1.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-ovms/main/cover.png",
+  "categories": ["vehicles"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your vehicle in Gladys, through its OVMS module",
+        "fr": "Votre véhicule dans Gladys, via son module OVMS"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Reads what an OVMS module (Open Vehicle Monitoring System, v3) publishes on YOUR MQTT broker: battery, range, charge, temperatures, doors, lock, tyres, odometer. What is available depends on the vehicle. Read only: Gladys sends nothing to the vehicle nor to the module. First set up the \"server V3\" of the module with your broker, then type the address of the broker below. The module must be able to reach that broker: at home over Wi-Fi, for example. The integration contacts only your broker, never the servers of Open Vehicles. Never tested with a real car. Unofficial, not affiliated with the Open Vehicles project.",
+        "fr": "Lit ce qu'un module OVMS (Open Vehicle Monitoring System, v3) publie sur VOTRE broker MQTT : batterie, autonomie, charge, températures, portes, verrouillage, pneus, compteur. Les données disponibles dépendent du véhicule. Lecture seule : Gladys n'envoie rien au véhicule ni au module. Réglez d'abord le « server V3 » du module avec votre broker, puis saisissez l'adresse du broker ci-dessous. Le module doit pouvoir joindre ce broker : à la maison en Wi-Fi, par exemple. L'intégration ne contacte que votre broker, jamais les serveurs d'Open Vehicles. Jamais testé avec une vraie voiture. Non officiel, sans lien avec le projet Open Vehicles."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/LM1LC3N7/gladys-ovms/blob/main/docs/fr.md",
+          "label": {
+            "en": "Guide (French)",
+            "fr": "Guide (français)"
+          }
+        },
+        {
+          "url": "https://github.com/LM1LC3N7/gladys-ovms/blob/main/docs/en.md",
+          "label": {
+            "en": "Guide (English)",
+            "fr": "Guide (anglais)"
+          }
+        },
+        {
+          "url": "https://docs.openvehicles.com/en/latest/userguide/homeassistant.html",
+          "label": {
+            "en": "OVMS and an MQTT broker",
+            "fr": "OVMS et un broker MQTT"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "broker_url",
+      "type": "string",
+      "label": {
+        "en": "MQTT broker address",
+        "fr": "Adresse du broker MQTT"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The broker of the \"server V3\" of your OVMS module: its IP address (port 1883), or mqtts://address:8883 in TLS.",
+        "fr": "Le broker du « server V3 » de votre module OVMS : son adresse IP (port 1883), ou mqtts://adresse:8883 en TLS."
+      },
+      "placeholder": {
+        "en": "192.168.1.20",
+        "fr": "192.168.1.20"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "User name",
+        "fr": "Utilisateur"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "The user of the broker, if it asks for one.",
+        "fr": "L'utilisateur du broker, s'il en demande un."
+      },
+      "required": false
     },
     {
-      "key": "unit",
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe"
+      },
+      "description": {
+        "en": "The password of the broker: kept by Gladys in its database, never shown again, sent only to your broker.",
+        "fr": "Le mot de passe du broker : gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à votre broker."
+      },
+      "required": false
+    },
+    {
+      "key": "verify_certificate",
+      "type": "boolean",
+      "label": {
+        "en": "Verify the TLS certificate of the broker (mqtts)",
+        "fr": "Vérifier le certificat TLS du broker (mqtts)"
+      },
+      "description": {
+        "en": "Turn off only for a broker with a self-signed certificate on your local network.",
+        "fr": "À désactiver seulement pour un broker au certificat auto-signé sur votre réseau local."
+      },
+      "required": false,
+      "default": true
+    },
+    {
+      "key": "topic_prefix",
+      "type": "string",
+      "label": {
+        "en": "Topic prefix (optional)",
+        "fr": "Préfixe des sujets (facultatif)"
+      },
+      "description": {
+        "en": "Only if the module has its own topic prefix, or no vehicle id: exactly the same value, final / included. Empty for the default one (ovms/<user>/<vehicle id>/).",
+        "fr": "Seulement si le module a son propre préfixe de sujets, ou pas d'identifiant de véhicule : exactement la même valeur, / final compris. Vide pour celui par défaut (ovms/<user>/<vehicle id>/)."
+      },
+      "placeholder": {
+        "en": "my-car/",
+        "fr": "ma-voiture/"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "privacy",
+      "type": "section",
+      "label": {
+        "en": "Where the vehicle is",
+        "fr": "Où est le véhicule"
+      },
+      "description": {
+        "en": "The module also publishes the position of the vehicle. The integration asks the broker for it only if you allow it below, and shows it rounded to about 100 m. Turning the option off erases the value Gladys shows (this feature has no history). The VIN is never asked for.",
+        "fr": "Le module publie aussi la position du véhicule. L'intégration ne la demande au broker que si vous l'autorisez ci-dessous, et l'affiche arrondie à environ 100 m. Désactiver l'option efface la valeur affichée par Gladys (cette fonctionnalité n'a pas d'historique). Le numéro de série (VIN) n'est jamais demandé."
+      }
+    },
+    {
+      "key": "publish_position",
+      "type": "boolean",
+      "label": {
+        "en": "Show the position of the vehicle, rounded",
+        "fr": "Afficher la position du véhicule, arrondie"
+      },
+      "description": {
+        "en": "Off by default. On: latitude and longitude rounded to 3 decimals (about 100 m), as a text.",
+        "fr": "Désactivé par défaut. Activé : latitude et longitude arrondies à 3 décimales (environ 100 m), en texte."
+      },
+      "required": false,
+      "default": false
+    },
+    {
+      "key": "language",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "label": {
+        "en": "Language of the feature names",
+        "fr": "Langue des noms des fonctionnalités"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
-    }
-  ],
-  "scene_triggers": [
-    {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
-      "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion"
       },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
-      "variables": [
-        {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
-        }
-      ]
-    }
-  ],
-  "scene_actions": [
-    {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
-      },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
-        }
-      ]
-    }
-  ],
-  "widgets": [
-    {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
-      },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "timeout_seconds": 45
     }
   ]
 }
