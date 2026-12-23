@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
 ### Added
 
 - Electric vehicles read from their OVMS v3 module over the MQTT broker of the
@@ -30,4 +32,5 @@ the notes of the version's GitHub Release.
 - "Test the connection" button.
 - User guides in English and French.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-ovms/commits/main
+[Unreleased]: https://github.com/LM1LC3N7/gladys-ovms/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-ovms/releases/tag/v0.1.1

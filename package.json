@@ -1,6 +1,6 @@
 {
   "name": "gladys-ovms",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Gladys Assistant external integration for OVMS (Open Vehicle Monitoring System): battery, range, charge, doors, tyres and temperatures of each vehicle, read from the local MQTT broker its module publishes to. Read only. Unofficial, not affiliated with the Open Vehicles project.",
   "type": "module",
